@@ -1,0 +1,309 @@
+# Complete Meeting Module API Documentation
+
+This document provides all the API endpoints, required form data, and sample responses for the frontend developer to integrate the entire Meeting Module.
+
+---
+
+## 1. Fetch Dealers / Customers (Pre-Meeting Setup)
+Fetches the districts and respective customers (Dealers/Retailers) assigned to a user to help set up a meeting.
+
+- **Endpoint:** `POST /api/fetch-dealer`
+- **Method:** `POST`
+
+### Required Form Data:
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `user_id` | Integer | (Automatically fetched via Sanctum Token) |
+
+### Sample Success Response:
+```json
+{
+    "success": true,
+    "data": {
+        "meetingType": [
+            { "me_id": 1, "me_name": "Product Launch", "meeting_type": "1", "actual_id": "101" }
+        ],
+        "fetchCustomer": [
+            { "cust_id": 10, "customer_name": "ABC Corp", "customer_contact": "9876543210", "zone_name": "North Zone", "customer_type": "Dealer" }
+        ]
+    },
+    "message": "Fetched customer data successfully."
+}
+```
+
+---
+
+## 2. Fetch All Type Customers
+Fetches existing and prospective customers based on the selected customer type and the user's assigned districts/zones.
+
+- **Endpoint:** `POST /api/fetch-all-customer`
+- **Method:** `POST`
+
+### Required Form Data:
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `user_id` | Integer | (Automatically fetched via Sanctum Token) |
+| `customer_type` | Integer | The type of customer (e.g., 1 for Dealer, 2 for Retailer). |
+
+### Sample Success Response:
+```json
+{
+    "success": true,
+    "data": {
+        "existing": [
+            { "customer_name": "ABC Corp", "cust_id": 10, "customer_contact": "9876543210" }
+        ],
+        "prospective": [
+            { "customer_name": "XYZ Retailers", "prospective_id": 12, "contact": "9988776655" }
+        ]
+    },
+    "message": "Fetched customer data successfully."
+}
+```
+
+---
+
+## 3. Save Meeting Data (Schedule a Meeting)
+Saves the scheduled meeting details and its selected attendees.
+
+- **Endpoint:** `POST /api/save-customer-data`
+- **Method:** `POST`
+
+### Required Form Data:
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `customer_id` | Integer | The target customer ID. |
+| `meeting_date` | Date (Y-m-d) | Scheduled date for the meeting. |
+| `meeting_type` | Integer | ID for the type of meeting. |
+| `start_time` | Time (H:i) | Scheduled start time. |
+| `meeting_place`| String | Description or address of the meeting location. |
+| `created_by` | Integer | (Automatically fetched via Sanctum Token) |
+| `meeting_attendies` | Array of Objects | Array of attendees: `[{"inf_id": 10, "inf_type": 1}, {"inf_id": 12, "inf_type": 2}]` |
+
+### Sample Success Response:
+```json
+{
+    "success": true,
+    "data": {
+        "success": true,
+        "message": "Meeting data saved successfully",
+        "meeting_id": 101
+    },
+    "message": "Meeting data saved successfully"
+}
+```
+
+---
+
+## 4. Fetch User Meetings
+Fetches a list of upcoming or today's meetings created by the logged-in user.
+
+- **Endpoint:** `POST /api/fetch-customer-data`
+- **Method:** `POST`
+
+### Required Form Data:
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `user_id` | Integer | (Automatically fetched via Sanctum Token) |
+
+### Sample Success Response:
+```json
+{
+    "success": true,
+    "data": [
+        {
+            "meeting_id": 101,
+            "me_name": "Product Launch",
+            "meeting_date": "2026-06-05",
+            "start_time": "14:00:00",
+            "meeting_status": "Approved",
+            "meeting_place": "Main Office"
+        }
+    ],
+    "message": "Meeting data fetched successfully"
+}
+```
+
+---
+
+## 5. Get Meeting Details
+Fetches detailed information about a specific meeting, including the list of attendees.
+
+- **Endpoint:** `POST /api/get-meeting-data`
+- **Method:** `POST`
+
+### Required Form Data:
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `meeting_id` | Integer | The ID of the meeting. |
+| `user_id` | Integer | (Automatically fetched via Sanctum Token) |
+
+### Sample Success Response:
+```json
+{
+    "success": true,
+    "data": {
+        "meeting_date": "2026-06-05",
+        "meeting_type": "Product Launch",
+        "created_by": "John Doe",
+        "start_time": "14:00:00",
+        "customer_id": 10,
+        "meeting_place": "Main Office",
+        "is_started": "0",
+        "meeting_attendies": [
+            {
+                "attendies_id": 1,
+                "inf_type": 1,
+                "is_present": "0",
+                "inf_name": "ABC Corp",
+                "contact_number": "9876543210"
+            }
+        ]
+    },
+    "message": "Meeting details sent successfully"
+}
+```
+
+---
+
+## 6. Submit Attendance
+Marks an attendee as present and uploads an attendance image.
+
+- **Endpoint:** `POST /api/attendance-data`
+- **Method:** `POST`
+
+### Required Form Data:
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `user_id` | Integer | (Automatically fetched via Sanctum Token) |
+| `att_id` | Integer | The `attendies_id` of the attendee being marked present. |
+| `att_image` | Base64 String | The captured image of the attendee in Base64 format (`data:image/png;base64,...`). |
+
+### Sample Success Response:
+```json
+{
+    "success": true,
+    "data": true,
+    "message": "Attendance details updated successfully"
+}
+```
+
+---
+
+## 7. Start Meeting
+Allows the meeting creator to officially start the meeting. The user must be within 150 meters of the customer's registered location.
+
+- **Endpoint:** `POST /api/start-meeting`
+- **Method:** `POST`
+
+### Required Form Data:
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `meeting_id` | Integer | The ID of the meeting to start. |
+| `user_id` | Integer | (Automatically fetched via Sanctum Token) |
+| `lati` | Double/String | The current latitude of the user. |
+| `longi` | Double/String | The current longitude of the user. |
+
+### Sample Success / Error Responses:
+```json
+// Success
+{ "success": true, "message": "Meeting started successfully" }
+
+// Error: Distance > 150m
+{ "success": false, "message": "You must be within 150 meters of the customer location to start the meeting. Distance: 185m" }
+```
+
+---
+
+## 8. Get Active District Meetings (To Join)
+Fetches all currently live and active meetings happening in the user's assigned districts. This is used to display the meetings that other officers can join.
+
+- **Endpoint:** `POST /api/active-district-meetings`
+- **Method:** `POST`
+
+### Required Form Data:
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `user_id` | Integer | (Automatically fetched via Sanctum Token) |
+
+### Sample Success Response:
+```json
+{
+    "success": true,
+    "data": [
+        {
+            "meeting_id": 105,
+            "meeting_type_name": "Product Launch",
+            "created_by_name": "Jane Doe",
+            "meeting_date": "2026-06-05",
+            "start_time": "14:00:00",
+            "meeting_place": "Main Office",
+            "start_lat": "12.345678",
+            "start_lng": "98.765432"
+        }
+    ],
+    "message": "Active district meetings fetched successfully."
+}
+```
+
+---
+
+## 9. Join Meeting
+Allows district marketing officers to join an active meeting. 
+
+- **Endpoint:** `POST /api/join-meeting`
+- **Method:** `POST`
+
+### Required Form Data:
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `meeting_id` | Integer | The ID of the active meeting. |
+| `user_id` | Integer | (Automatically fetched via Sanctum Token) |
+
+### Sample Success Response:
+```json
+{ "success": true, "message": "Joined meeting successfully" }
+```
+
+---
+
+## 10. Leave Meeting
+Allows an officer to temporarily leave an active meeting. They can rejoin by calling `join-meeting` again.
+
+- **Endpoint:** `POST /api/leave-meeting`
+- **Method:** `POST`
+
+### Required Form Data:
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `meeting_id` | Integer | The ID of the active meeting. |
+| `user_id` | Integer | (Automatically fetched via Sanctum Token) |
+
+### Sample Success Response:
+```json
+{ "success": true, "message": "Left meeting successfully" }
+```
+
+---
+
+## 11. End Meeting
+Ends the meeting completely. The user must be within 150 meters of the customer's registered location.
+
+- **Endpoint:** `POST /api/end-meeting`
+- **Method:** `POST`
+
+### Required Form Data:
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `meeting_id` | Integer | The ID of the meeting to end. |
+| `lati` | Double/String | The current latitude of the user ending the meeting. |
+| `longi` | Double/String | The current longitude of the user ending the meeting. |
+
+### Sample Success / Error Responses:
+```json
+// Success
+{ "success": true, "message": "Meeting ended successfully" }
+
+// Error: Distance > 150m
+{ "success": false, "message": "You must be within 150 meters of the customer location to end the meeting. Distance: 210m" }
+```

@@ -1,0 +1,23 @@
+{
+    "success": true,
+    "data": {
+        "status": true,
+        "customers": [
+            {
+                "cust_id": 10,
+                "customer_name": "BANERJEE HARDWARE"
+            },
+            {
+                "cust_id": 15,
+                "customer_name": "CIVIL CONTRACTOR & GENERAL ORDER"
+            },
+            {
+                "cust_id": 25,
+                "customer_name": "JAYABRATA PAUL"
+            }
+        ]
+    },
+    "message": "customer fetched successfully."
+}
+
+

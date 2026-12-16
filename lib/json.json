@@ -1,0 +1,43 @@
+{
+    "success": true,
+    "message": "Meeting details sent successfully",
+    "data": {
+        "meeting_date": "2026-06-22",
+        "meeting_type": "Dealer Meet",
+        "created_by": "John Doe",
+        "start_time": "11:00:00",
+        "customer_id": 125,
+        "meeting_place": "Kolkata Office",
+        "meeting_attendies": [
+            {
+                "attendies_id": 1,
+                "inf_type": 1,
+                "is_present": 1,
+                "inf_name": "ABC Traders",
+                "contact_number": "9876543210",
+                "allocate_gift_name": "Coffee Mug",
+                "allocate_gift_image": "uploads/gifts/mug.jpg"
+            },
+            {
+                "attendies_id": 2,
+                "inf_type": 2,
+                "is_present": 1,
+                "inf_name": "Rahul Enterprises",
+                "contact_number": "9123456780",
+                "allocate_gift_name": null,
+                "allocate_gift_image": null
+            },
+            {
+                "attendies_id": 3,
+                "inf_type": 1,
+                "is_present": 0,
+                "inf_name": "XYZ Hardware",
+                "contact_number": "9988776655",
+                "allocate_gift_name": "T-Shirt",
+                "allocate_gift_image": "uploads/gifts/tshirt.jpg"
+            }
+        ],
+        "is_started": 1,
+        "join_status": true
+    }
+}
